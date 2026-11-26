@@ -1,0 +1,39 @@
+
+# Compiled binaries
+routeforge
+tests/test_routes
+
+# Object files
+*.o
+*.a
+*.so
+*.so.*
+
+# Build directories
+build/
+cmake-build-*/
+
+# Debugging and profiling
+core
+core.*
+*.core
+*.gcda
+*.gcno
+*.profraw
+*.profdata
+*.out
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+*~
+
+# Editor settings
+.vscode/
+.idea/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+

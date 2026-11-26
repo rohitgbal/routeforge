@@ -1,0 +1,44 @@
+
+CC = gcc
+INSTALL = install
+
+TARGET = routeforge
+PREFIX ?= /usr/local
+BINDIR = $(PREFIX)/bin
+
+CFLAGS = -Iinclude -O2 -g -std=c11 -Wall -Wextra -Wpedantic
+
+SRC = src/main.c \
+      src/route_discovery.c \
+      src/route_display.c
+
+OBJ = $(SRC:.c=.o)
+
+TEST_TARGET = tests/test_routes
+TEST_SRC = tests/test_routes.c
+
+.PHONY: all clean test install uninstall
+
+all: $(TARGET)
+
+$(TARGET): $(OBJ)
+	$(CC) $(CFLAGS) -o $@ $(OBJ)
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+test: $(TEST_TARGET)
+	./$(TEST_TARGET)
+
+$(TEST_TARGET): $(TEST_SRC)
+	$(CC) $(CFLAGS) -o $@ $(TEST_SRC)
+
+install: $(TARGET)
+	$(INSTALL) -d $(DESTDIR)$(BINDIR)
+	$(INSTALL) -m 0755 $(TARGET) $(DESTDIR)$(BINDIR)/$(TARGET)
+
+uninstall:
+	rm -f $(DESTDIR)$(BINDIR)/$(TARGET)
+
+clean:
+	rm -f $(OBJ) $(TARGET) $(TEST_TARGET)
