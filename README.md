@@ -5,5 +5,5 @@ RouteForge aims to simplify Linux network administration by automatically analyz
 
 The goal is to reduce manual routing maintenance, improve routing configuration efficiency, and help system administrators spend less time managing routes and more time focusing on the hundreds of other responsibilities that keep infrastructure running.
 
-#Our philosophy:
+# Our philosophy:
 Let RouteForge handle route analysis and optimization recommendations, so system administrators can focus on what matters most.
