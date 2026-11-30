@@ -31,10 +31,6 @@ RouteForge is organized into independent modules:
 - **Route Analysis:** Identifies duplicate and overlapping routes.
 - **CIDR Optimizer:** Recommends possible network aggregation.
 
-## Safety
-
-RouteForge initially operates in read-only mode. It analyzes existing routes and provides recommendations without automatically modifying the Linux kernel routing table.
-
 ## Requirements
 
 - Linux operating system.
@@ -44,4 +40,10 @@ RouteForge initially operates in read-only mode. It analyzes existing routes and
 
 ## License
 
-RouteForge is open-source software. See the LICENSE file for licensing information.
+RouteForge is free and open-source software licensed under
+the GNU General Public License v3.0 (GPL-3.0).
+
+You are free to use, modify and redistribute RouteForge
+under the terms of the license.
+
+See the [LICENSE](LICENSE) file for details.

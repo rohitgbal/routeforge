@@ -1,4 +1,3 @@
-
 # CIDR Optimization
 
 ## Overview
@@ -27,18 +26,3 @@ Example:
 These four networks can be represented as:
 
 `192.168.0.0/23`
-
-## Planned RouteForge functionality
-
-- Identify contiguous networks.
-- Check compatible gateways and interfaces.
-- Compare route metrics and routing tables.
-- Detect aggregation opportunities.
-- Generate optimization recommendations.
-
-## Safety
-
-RouteForge will initially operate in read-only mode.
-
-It will display recommendations without changing
-the Linux kernel routing table.
