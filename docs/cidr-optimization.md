@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CIDR Optimization
 
 ## Overview
@@ -26,3 +27,6 @@ Example:
 These four networks can be represented as:
 
 `192.168.0.0/23`
+=======
+
+>>>>>>> b0d83cb56a54e8f3c2ef5abc5f6c3d49b8847c69
