@@ -14,15 +14,7 @@ theme:
 
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Installation: installation.md
-  - Usage: usage.md
-  - Architecture: architecture.md
-  - Route Discovery: route-discovery.md
-  - Route Analysis: route-analysis.md
   - CIDR Optimization: cidr-optimization.md
-  - Development: development.md
-  - Contributing: contributing.md
 
 markdown_extensions:
   - toc:
