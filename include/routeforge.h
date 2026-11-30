@@ -1,7 +1,12 @@
 #ifndef ROUTEFORGE_H
 #define ROUTEFORGE_H
 
-#define ROUTEFORGE_NAME    "RouteForge"
-#define ROUTEFORGE_VERSION "0.1.1"
+#define ROUTEFORGE_NAME "RouteForge"
+
+#define ROUTEFORGE_VERSION_MAJOR 0
+#define ROUTEFORGE_VERSION_MINOR 1
+#define ROUTEFORGE_VERSION_PATCH 2
+
+#define ROUTEFORGE_VERSION "0.1.2"
 
 #endif
