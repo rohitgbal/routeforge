@@ -37,3 +37,6 @@ core.*
 .DS_Store
 Thumbs.db
 
+# Generated documentation
+/site/
+/docs/site/
