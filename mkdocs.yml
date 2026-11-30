@@ -1,0 +1,31 @@
+site_name: RouteForge
+site_description: Linux routing table analyzer and CIDR optimization toolkit
+site_author: RouteForge Contributors
+
+repo_name: routeforge
+# Add your GitHub repository URL when available:
+# repo_url: https://github.com/rohitgbal/routeforge
+
+theme:
+  name: readthedocs
+  features:
+    - navigation.sections
+    - navigation.expand
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Installation: installation.md
+  - Usage: usage.md
+  - Architecture: architecture.md
+  - Route Discovery: route-discovery.md
+  - Route Analysis: route-analysis.md
+  - CIDR Optimization: cidr-optimization.md
+  - Development: development.md
+  - Contributing: contributing.md
+
+markdown_extensions:
+  - toc:
+      permalink: true
+  - tables
+  - fenced_code
