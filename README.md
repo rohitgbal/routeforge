@@ -37,5 +37,4 @@ make test
 Route discovery is not implemented yet, so the executable currently reports `Function not implemented`. The next milestone is implementing a Netlink `RTM_GETROUTE` dump.
 
 ## License
-
-License selection is still to be finalized. Add the chosen full license text to `LICENSE` before publishing the repository.
+See the [LICENSE](LICENSE) file for details.
