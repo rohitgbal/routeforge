@@ -15,6 +15,8 @@ theme:
 nav:
   - Home: index.md
   - CIDR Optimization: cidr-optimization.md
+  - Project:
+      - License: license.md
 
 markdown_extensions:
   - toc:
