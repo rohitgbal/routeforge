@@ -9,13 +9,12 @@ The initial project skeleton is intentionally read-only. Its first milestone is 
 ## Current status
 
 - [x] Initial C project structure
-- [x] Shared route data model
-- [x] Build system and basic test target
 - [ ] IPv4 route discovery through Netlink
 - [ ] IPv6 route discovery through Netlink
 - [ ] Route display (CIDR, gateway, interface, metric, table)
 - [ ] Duplicate and overlap analysis
 - [ ] Safe CIDR aggregation recommendations
+- [ ] Build system and basic test target
 
 ## Build
 
