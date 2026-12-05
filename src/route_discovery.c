@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,8 +21,6 @@ static int route_list_add(struct route_list *list,
 {
     // Ensure there is enough capacity in the list to add a new route
     printf("List routes : %zu", list->count);
-=======
->>>>>>> 3cb5f7bc30a3e23a74b715f288c9852bfcce70f4
     if (list->count == list->capacity) {
         size_t new_capacity = list->capacity ? list->capacity * 2 : 16;
 
@@ -44,3 +40,4 @@ static int route_list_add(struct route_list *list,
         fprintf(stderr, "capacity: %zu, count: %zu\n",
                 list->capacity, list->count);
     }
+}
