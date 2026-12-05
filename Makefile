@@ -13,6 +13,7 @@ CFLAGS = -Iinclude -O2 -g -std=c11 \
 
 SRC = src/main.c \
       src/route_discovery.c \
+      src/route_list.c \
       src/route_display.c
 
 OBJ = $(SRC:.c=.o)
