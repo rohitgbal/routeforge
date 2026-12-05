@@ -7,4 +7,5 @@
 int route_discover(int family, struct route_list *list);
 void route_list_free(struct route_list *list);
 int route_list_add(struct route_list *list, const struct ip_route *route);
+void route_filter_family(struct route_list *list, int family);
 #endif
