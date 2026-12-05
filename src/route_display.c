@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <arpa/inet.h>
+#include <linux/rtnetlink.h>
 
 #include "route_display.h"
 
@@ -25,8 +26,10 @@ void route_display(const struct route_list *list)
         char destination[INET6_ADDRSTRLEN];
         char gateway[INET6_ADDRSTRLEN];
 
-        /* Show only routes that have a gateway. */
-        if (!route->has_gateway)
+        /* Restrict output to gateway-based, unicast routes in the main table. */
+        if (!route->has_gateway ||
+            route->table != RT_TABLE_MAIN ||
+            route->route_type != RTN_UNICAST)
             continue;
 
         if (!inet_ntop(route->family, route->destination,
@@ -46,9 +49,10 @@ void route_display(const struct route_list *list)
                route->interface,
                route->metric,
                route->table);
+
         displayed++;
     }
 
     if (displayed == 0)
-        puts("No routes with a gateway found.");
+        puts("No gateway routes found in the main table.");
 }
