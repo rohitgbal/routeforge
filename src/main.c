@@ -11,7 +11,7 @@
 
 static void print_usage(const char *program)
 {
-    printf("Usage: %s [--ipv4|--ipv6]\n", program);
+    printf("Usage: %s [-4|-6]\n", program);
 }
 
 int main(int argc, char **argv)
@@ -25,9 +25,9 @@ int main(int argc, char **argv)
     }
 
     if (argc == 2) {
-        if (strcmp(argv[1], "--ipv4") == 0) {
+        if (strcmp(argv[1], "-4") == 0) {
             show_ipv6 = false;
-        } else if (strcmp(argv[1], "--ipv6") == 0) {
+        } else if (strcmp(argv[1], "-6") == 0) {
             show_ipv4 = false;
         } else if (strcmp(argv[1], "-h") == 0 ||
                    strcmp(argv[1], "--help") == 0) {
@@ -43,8 +43,8 @@ int main(int argc, char **argv)
         int family;
         const char *name;
     } address_families[] = {
-        { AF_INET, "IPv4" },
-        { AF_INET6, "IPv6" }
+        { AF_INET, "4" },
+        { AF_INET6, "6" }
     };
 
     for (size_t i = 0;
