@@ -1,8 +1,8 @@
 CC := cc
 CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -O2
 
-TARGET := routeforge
-SRC := src/main.c
+TARGET := routeforge.out
+SRC := src/*.c
 
 .PHONY: all clean test help
 
