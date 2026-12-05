@@ -20,6 +20,8 @@
 static int route_list_add(struct route_list *list,
                           const struct ip_route *route)
 {
+    // Ensure there is enough capacity in the list to add a new route
+    printf("List routes : %zu", list->count);
     if (list->count == list->capacity) {
         size_t new_capacity = list->capacity ? list->capacity * 2 : 16;
 
