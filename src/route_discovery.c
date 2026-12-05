@@ -34,9 +34,6 @@ static int route_list_add(struct route_list *list,
 
         list->routes = new_routes;
         list->capacity = new_capacity;
-
-        fprintf(stderr, "capacity: %zu, count: %zu\n",
-                list->capacity, list->count);
     }
 
     list->routes[list->count++] = *route;
