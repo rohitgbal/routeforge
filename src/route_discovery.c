@@ -1,7 +1,6 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include <errno.h>
+#include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 
 #include <arpa/inet.h>
@@ -16,19 +15,21 @@
 #define NL_BUFFER_SIZE 32768
 #define NETLINK_SEQUENCE 1
 
-static int parse_route(struct rtmsg *rtm, struct route_list *list)
+static int parse_route(struct nlmsghdr *nlh, struct route_list *list)
 {
+    struct rtmsg *rtm = NLMSG_DATA(nlh);
     struct ip_route route = {0};
     struct rtattr *attr;
     int attr_len;
     size_t addr_len;
 
-    route.family = rtm->rtm_family;
+    route.family = (sa_family_t)rtm->rtm_family;
     route.prefix_len = rtm->rtm_dst_len;
     route.table = rtm->rtm_table;
     route.route_type = rtm->rtm_type;
     route.scope = rtm->rtm_scope;
     route.protocol = rtm->rtm_protocol;
+    route.flags = rtm->rtm_flags;
 
     if (route.family == AF_INET) {
         addr_len = 4;
@@ -43,66 +44,52 @@ static int parse_route(struct rtmsg *rtm, struct route_list *list)
     }
 
     attr = RTM_RTA(rtm);
-    attr_len = RTM_PAYLOAD((struct nlmsghdr *)
-                           ((char *)rtm - NLMSG_HDRLEN));
+    attr_len = RTM_PAYLOAD(nlh);
 
     for (; RTA_OK(attr, attr_len); attr = RTA_NEXT(attr, attr_len)) {
+        void *address = NULL;
+
         switch (attr->rta_type) {
         case RTA_DST:
-            if (RTA_PAYLOAD(attr) < addr_len)
-                return -EINVAL;
-
-            memcpy(route.destination, RTA_DATA(attr), addr_len);
+            address = route.destination;
             break;
-
         case RTA_GATEWAY:
-            if (RTA_PAYLOAD(attr) < addr_len)
-                return -EINVAL;
-
-            memcpy(route.gateway, RTA_DATA(attr), addr_len);
-            route.has_gateway = true;
+            address = route.gateway;
+            route.address_flags |= ROUTE_HAS_GATEWAY;
             break;
-
+        case RTA_PREFSRC:
+            address = route.source;
+            route.address_flags |= ROUTE_HAS_SOURCE;
+            break;
         case RTA_OIF:
             if (RTA_PAYLOAD(attr) < sizeof(route.ifindex))
                 return -EINVAL;
-
-            memcpy(&route.ifindex, RTA_DATA(attr),
-                   sizeof(route.ifindex));
+            memcpy(&route.ifindex, RTA_DATA(attr), sizeof(route.ifindex));
             break;
-
         case RTA_PRIORITY:
             if (RTA_PAYLOAD(attr) < sizeof(route.metric))
                 return -EINVAL;
-
-            memcpy(&route.metric, RTA_DATA(attr),
-                   sizeof(route.metric));
+            memcpy(&route.metric, RTA_DATA(attr), sizeof(route.metric));
             break;
-
         case RTA_TABLE:
             if (RTA_PAYLOAD(attr) < sizeof(route.table))
                 return -EINVAL;
-
-            memcpy(&route.table, RTA_DATA(attr),
-                   sizeof(route.table));
+            memcpy(&route.table, RTA_DATA(attr), sizeof(route.table));
             break;
-
         case RTA_MULTIPATH:
             fprintf(stderr,
                     "RouteForge: multipath route not yet supported; "
                     "route skipped.\n");
             return 0;
-
         default:
             break;
         }
-    }
 
-    if (route.ifindex != 0) {
-        if (!if_indextoname(route.ifindex, route.interface))
-            snprintf(route.interface, sizeof(route.interface), "?");
-    } else {
-        snprintf(route.interface, sizeof(route.interface), "-");
+        if (address) {
+            if (RTA_PAYLOAD(attr) < addr_len)
+                return -EINVAL;
+            memcpy(address, RTA_DATA(attr), addr_len);
+        }
     }
 
     return route_list_add(list, &route);
@@ -118,11 +105,9 @@ int route_discover(int family, struct route_list *list)
     struct sockaddr_nl local = {
         .nl_family = AF_NETLINK
     };
-
     struct sockaddr_nl kernel = {
         .nl_family = AF_NETLINK
     };
-
     int fd;
     int ret = 0;
 
@@ -144,7 +129,7 @@ int route_discover(int family, struct route_list *list)
     req.nlh.nlmsg_type = RTM_GETROUTE;
     req.nlh.nlmsg_flags = NLM_F_REQUEST | NLM_F_DUMP;
     req.nlh.nlmsg_seq = NETLINK_SEQUENCE;
-    req.rtm.rtm_family = family;
+    req.rtm.rtm_family = (unsigned char)family;
 
     if (sendto(fd, &req, req.nlh.nlmsg_len, 0,
                (struct sockaddr *)&kernel, sizeof(kernel)) < 0) {
@@ -165,27 +150,22 @@ int route_discover(int family, struct route_list *list)
             .msg_iov = &iov,
             .msg_iovlen = 1
         };
-
         ssize_t received = recvmsg(fd, &msg, 0);
 
         if (received < 0) {
             if (errno == EINTR)
                 continue;
-
             ret = -errno;
             goto out;
         }
-
         if (received == 0) {
             ret = -EIO;
             goto out;
         }
-
         if (msg.msg_flags & MSG_TRUNC) {
             ret = -EMSGSIZE;
             goto out;
         }
-
         if (sender.nl_pid != 0)
             continue;
 
@@ -195,39 +175,35 @@ int route_discover(int family, struct route_list *list)
         for (nlh = (struct nlmsghdr *)buffer;
              NLMSG_OK(nlh, remaining);
              nlh = NLMSG_NEXT(nlh, remaining)) {
-
             if (nlh->nlmsg_seq != NETLINK_SEQUENCE)
                 continue;
-
             if (nlh->nlmsg_flags & NLM_F_DUMP_INTR) {
                 ret = -EINTR;
                 goto out;
             }
-
             if (nlh->nlmsg_type == NLMSG_DONE)
                 goto out;
-
             if (nlh->nlmsg_type == NLMSG_ERROR) {
+                if (nlh->nlmsg_len < NLMSG_LENGTH(sizeof(struct nlmsgerr))) {
+                    ret = -EINVAL;
+                    goto out;
+                }
                 struct nlmsgerr *error = NLMSG_DATA(nlh);
-
                 ret = error->error ? error->error : -EIO;
                 goto out;
             }
-
             if (nlh->nlmsg_type != RTM_NEWROUTE)
                 continue;
-
             if (nlh->nlmsg_len < NLMSG_LENGTH(sizeof(struct rtmsg))) {
                 ret = -EINVAL;
                 goto out;
             }
 
             struct rtmsg *rtm = NLMSG_DATA(nlh);
-
             if (rtm->rtm_family != family)
                 continue;
 
-            ret = parse_route(rtm, list);
+            ret = parse_route(nlh, list);
             if (ret < 0)
                 goto out;
         }
@@ -240,9 +216,7 @@ int route_discover(int family, struct route_list *list)
 
 out:
     close(fd);
-
     if (ret < 0)
         route_list_free(list);
-
     return ret;
 }

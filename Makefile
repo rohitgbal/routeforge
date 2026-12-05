@@ -19,7 +19,7 @@ SRC = src/main.c \
 OBJ = $(SRC:.c=.o)
 
 TEST_TARGET = tests/test_routes
-TEST_SRC = tests/test_routes.c
+TEST_SRC = tests/test_routes.c src/route_list.c src/route_filter.c
 
 .PHONY: all clean test install uninstall bump-version
 
