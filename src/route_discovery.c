@@ -16,34 +16,6 @@
 #define NL_BUFFER_SIZE 32768
 #define NETLINK_SEQUENCE 1
 
-static int route_list_add(struct route_list *list,
-                          const struct ip_route *route)
-{
-    if (list->count == list->capacity) {
-        size_t new_capacity = list->capacity ? list->capacity * 2 : 16;
-
-        if (new_capacity < list->capacity ||
-            new_capacity > SIZE_MAX / sizeof(*list->routes))
-            return -ENOMEM;
-
-        struct ip_route *new_routes =
-            realloc(list->routes, new_capacity * sizeof(*list->routes));
-
-        if (!new_routes)
-            return -ENOMEM;
-
-        list->routes = new_routes;
-        list->capacity = new_capacity;
-    }
-
-    list->routes[list->count++] = *route;
-
-    fprintf(stderr, "capacity: %zu, count: %zu\n",
-            list->capacity, list->count);
-
-    return 0;
-}
-
 static int parse_route(struct rtmsg *rtm, struct route_list *list)
 {
     struct ip_route route = {0};
@@ -273,13 +245,4 @@ out:
         route_list_free(list);
 
     return ret;
-}
-
-void route_list_free(struct route_list *list)
-{
-    if (!list)
-        return;
-
-    free(list->routes);
-    memset(list, 0, sizeof(*list));
 }
