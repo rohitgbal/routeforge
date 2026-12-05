@@ -18,8 +18,7 @@ void route_display(const struct route_list *list)
            "INTERFACE",
            "METRIC",
            "TABLE");
-printf("%zu",list->count);
-    
+              
     printf("--------------------------------------------------------------------------\n");
 
     for (size_t i = 0; i < list->count; i++) {
