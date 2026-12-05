@@ -36,7 +36,7 @@ void route_display(const struct route_list *list)
             snprintf(gateway, sizeof(gateway), "-");
         }
 
-        printf("%-39s/%-2u %-42s %-16s %-8u %-8u\n",
+        printf("%-39s%-2u %-42s %-16s %-8u %-8u\n",
                destination,
                route->prefix_len,
                gateway,
