@@ -10,9 +10,9 @@ void route_display(const struct route_list *list)
     if (!list)
         return;
 
-    printf("\n%-42s %-42s %-16s %-8s %-8s\n",
+    printf("\n%-44s %-40s %-16s %-8s %-8s\n",
            "DESTINATION", "GATEWAY", "INTERFACE", "METRIC", "TABLE");
-    puts("----------------------------------------------------------------------------------------------------------");
+    puts("--------------------------------------------------------------------------------------------------------------");
 
     if (list->count == 0) {
         puts("No routes found.");
@@ -23,18 +23,26 @@ void route_display(const struct route_list *list)
 
     for (size_t i = 0; i < list->count; i++) {
         const struct ip_route *route = &list->routes[i];
-        char destination[INET6_ADDRSTRLEN];
-        char gateway[INET6_ADDRSTRLEN];
+        char address[INET6_ADDRSTRLEN];
+        char destination[INET6_ADDRSTRLEN + 4];
+        char gateway[INET6_ADDRSTRLEN] = "-";
         char interface[IF_NAMESIZE];
 
-        /* Show gateway-based, unicast routes from the main table. */
-        if (!(route->address_flags & ROUTE_HAS_GATEWAY) ||
-            route->table != RT_TABLE_MAIN ||
+        /* Include both gateway and directly connected unicast routes. */
+        if (route->table != RT_TABLE_MAIN ||
             route->route_type != RTN_UNICAST)
             continue;
 
         if (!inet_ntop(route->family, route->destination,
-                       destination, sizeof(destination)) ||
+                       address, sizeof(address)))
+            continue;
+
+        if (snprintf(destination, sizeof(destination), "%s/%u",
+                     address, (unsigned int)route->prefix_len) >=
+            (int)sizeof(destination))
+            continue;
+
+        if ((route->address_flags & ROUTE_HAS_GATEWAY) &&
             !inet_ntop(route->family, route->gateway,
                        gateway, sizeof(gateway)))
             continue;
@@ -44,9 +52,8 @@ void route_display(const struct route_list *list)
         else if (!if_indextoname(route->ifindex, interface))
             snprintf(interface, sizeof(interface), "?");
 
-        printf("%-39s%-2u %-42s %-16s %-8u %-8u\n",
+        printf("%-44s %-40s %-16s %-8u %-8u\n",
                destination,
-               route->prefix_len,
                gateway,
                interface,
                route->metric,
@@ -55,5 +62,5 @@ void route_display(const struct route_list *list)
     }
 
     if (displayed == 0)
-        puts("No gateway routes found in the main table.");
+        puts("No unicast routes found in the main table.");
 }
