@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <string.h>
 #include "route_discovery.h"
 
 void route_filter_family(struct route_list *list, int family)
@@ -13,4 +15,5 @@ void route_filter_family(struct route_list *list, int family)
     }
 
     list->count = kept;
+    printf("kept %zu routes for family %d\n", kept, family);
 }
