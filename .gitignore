@@ -1,2 +1,5 @@
 # Code editor settings
 .vscode/
+
+#ignrore all stating from .
+.*
