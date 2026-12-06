@@ -1,6 +1,6 @@
 CC := cc
 CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -O2
-CPPFLAGS := -Iinclude
+CPPFLAGS := -D_DEFAULT_SOURCE -Iinclude
 
 TARGET := routeforge.o
 SRC := src/*.c
