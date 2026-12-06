@@ -3,3 +3,6 @@
 
 #ignrore all stating from .
 .*
+
+#ignore .o and .out files
+*.o*
