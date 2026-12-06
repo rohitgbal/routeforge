@@ -1,36 +1,14 @@
 #include "route4.h"
 
-#include "get4.h"
 #include "display4.h"
+#include "get4.h"
 
-#include <arpa/inet.h>
+#include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-int route4_parse(const char *line, struct route4 *route)
-{
-    unsigned long destination;
-    unsigned long gateway;
-    unsigned long flags;
-    unsigned long metric;
-    unsigned long mask;
-
-    if (line == NULL || route == NULL) {
-        return -1;
-    }
-
-    if (sscanf(line, "%63s %lx %lx %lx %*u %*u %lu %lx",
-               route->iface, &destination, &gateway, &flags,
-               &metric, &mask) != 6) {
-        return 0;
-    }
-
-    route->destination = (uint32_t)destination;
-    route->gateway = (uint32_t)gateway;
-    route->flags = (uint32_t)flags;
-    route->metric = (uint32_t)metric;
-    route->mask = (uint32_t)mask;
-    return 1;
-}
+#define ROUTE4_INITIAL_CAPACITY 64
 
 int route4_format_address(uint32_t address, char *text, size_t text_size)
 {
@@ -42,52 +20,46 @@ int route4_format_address(uint32_t address, char *text, size_t text_size)
 
 int route4_print(void)
 {
-    FILE *table = get4_open_table();
-    char line[512];
+    struct route4 *routes;
+    size_t capacity = ROUTE4_INITIAL_CAPACITY;
+    size_t count;
 
-    if (table == NULL) {
-        perror(IPV4_ROUTE_TABLE);
+    routes = malloc(capacity * sizeof(*routes));
+    if (routes == NULL) {
+        perror("malloc");
         return -1;
     }
 
-    if (get4_next_line(table, line, sizeof(line)) != 1) {
-        fprintf(stderr, "Could not read %s\n", IPV4_ROUTE_TABLE);
-        fclose(table);
-        return -1;
+    for (;;) {
+        if (get4_routes(routes, capacity, &count) == 0) {
+            break;
+        }
+        if (errno != ENOBUFS || capacity > SIZE_MAX / 2 / sizeof(*routes)) {
+            perror("get IPv4 routes via netlink");
+            free(routes);
+            return -1;
+        }
+
+        capacity *= 2;
+        {
+            struct route4 *larger = realloc(routes, capacity * sizeof(*routes));
+            if (larger == NULL) {
+                perror("realloc");
+                free(routes);
+                return -1;
+            }
+            routes = larger;
+        }
     }
 
     display4_header();
-
-    for (;;) {
-        struct route4 route;
-        int status = get4_next_line(table, line, sizeof(line));
-
-        if (status == 0) {
-            break;
-        }
-        if (status < 0) {
-            perror(IPV4_ROUTE_TABLE);
-            fclose(table);
-            return -1;
-        }
-
-        status = route4_parse(line, &route);
-        if (status == 0) {
-            fprintf(stderr, "Skipping malformed route entry\n");
-            continue;
-        }
-        if (status < 0) {
-            fprintf(stderr, "Could not process route entry\n");
-            fclose(table);
-            return -1;
-        }
-
-        if (display4_route(&route) != 0) {
-            fclose(table);
+    for (size_t index = 0; index < count; index++) {
+        if (display4_route(&routes[index]) != 0) {
+            free(routes);
             return -1;
         }
     }
 
-    fclose(table);
+    free(routes);
     return 0;
 }
