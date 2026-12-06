@@ -11,11 +11,11 @@ make
 ## Usage
 
 ```text
-./routeforge.out        # Show IPv4 routes (default)
-./routeforge.out -4     # Show IPv4 routes
-./routeforge.out -h     # Show help
-./routeforge.out -6     # IPv6 support is future work
-./routeforge.out -a     # IPv6 support is future work
+./routeforge        # Show IPv4 routes (default)
+./routeforge -4     # Show IPv4 routes
+./routeforge -h     # Show help
+./routeforge -6     # IPv6 support is future work
+./routeforge -a     # IPv6 support is future work
 ```
 
 ## Test
