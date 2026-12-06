@@ -33,7 +33,12 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    fprintf(stderr, "Unknown option: %s\n", argc > 1 ? argv[1] : "");
+    fprintf(stderr, "Unknown option or combination:");
+    for (int i = 1; i < argc; i++) {
+        fprintf(stderr, " %s", argv[i]);
+     }
+    fprintf(stderr, "\n");
+    //fprintf(stderr, "Unknown option: %s\n", argc > 1 ? argv[1] : "");
     print_help(argv[0]);
     return 2;
 }
