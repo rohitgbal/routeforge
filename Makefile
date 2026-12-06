@@ -3,8 +3,8 @@ CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -O2
 CPPFLAGS := -Iinclude
 
 TARGET := routeforge.out
-SRC := src/main.c src/route4.c
-HEADERS := include/route4.h
+SRC := src/main.c src/get4.c src/route4.c src/display4.c
+HEADERS := include/get4.h include/route4.h include/display4.h
 
 .PHONY: all clean test help
 
@@ -24,7 +24,7 @@ test: $(TARGET)
 	@echo "All tests passed"
 
 help:
-	@echo "Targets:"
+	@Targets:
 	@echo "  make          Build routeforge"
 	@echo "  make test     Run CLI smoke tests"
 	@echo "  make clean    Remove the binary"
