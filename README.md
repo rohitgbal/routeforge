@@ -1,6 +1,6 @@
 # RouteForge
 
-Minimal C CLI baseline.
+RouteForge reads the Linux kernel IPv4 routing table from `/proc/net/route`.
 
 ## Build
 
@@ -11,11 +11,11 @@ make
 ## Usage
 
 ```text
-./routeforge        # IPv4 (default)
-./routeforge -4     # IPv4
-./routeforge -6     # IPv6
-./routeforge -a     # IPv4 and IPv6
-./routeforge -h     # Help
+./routeforge.out        # Show IPv4 routes (default)
+./routeforge.out -4     # Show IPv4 routes
+./routeforge.out -h     # Show help
+./routeforge.out -6     # IPv6 support is future work
+./routeforge.out -a     # IPv6 support is future work
 ```
 
 ## Test
@@ -23,3 +23,7 @@ make
 ```sh
 make test
 ```
+
+## Future Work
+
+IPv6 route-table support (`-6` and `-a`) is not implemented yet.

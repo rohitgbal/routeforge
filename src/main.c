@@ -1,43 +1,39 @@
+#include "route4.h"
+
 #include <stdio.h>
 #include <string.h>
 
 static void print_help(const char *program)
 {
     printf("Usage: %s [OPTION]\n", program);
-    printf("  -4, --ipv4    Use IPv4 (default)\n");
-    printf("  -6, --ipv6    Use IPv6\n");
-    printf("  -a, --all     Use IPv4 and IPv6\n");
+    printf("  -4, --ipv4    Show the kernel IPv4 routing table (default)\n");
     printf("  -h, --help    Show this help\n");
+    printf("  -6, --ipv6    IPv6 support is future work\n");
+    printf("  -a, --all     IPv6 support is future work\n");
 }
 
 int main(int argc, char **argv)
 {
-    if (argc == 1) {
-        puts("IPv4");
-        return 0;
+    if (argc == 1 ||
+        (argc == 2 && (strcmp(argv[1], "-4") == 0 ||
+                       strcmp(argv[1], "--ipv4") == 0))) {
+        return route4_print() == 0 ? 0 : 1;
     }
 
-    if (argc == 2 && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
+    if (argc == 2 &&
+        (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
         print_help(argv[0]);
         return 0;
     }
 
-    if (argc == 2 && (strcmp(argv[1], "-4") == 0 || strcmp(argv[1], "--ipv4") == 0)) {
-        puts("IPv4");
+    if (argc == 2 &&
+        (strcmp(argv[1], "-6") == 0 || strcmp(argv[1], "--ipv6") == 0 ||
+         strcmp(argv[1], "-a") == 0 || strcmp(argv[1], "--all") == 0)) {
+        puts("IPv6 support is future work.");
         return 0;
     }
 
-    if (argc == 2 && (strcmp(argv[1], "-6") == 0 || strcmp(argv[1], "--ipv6") == 0)) {
-        puts("IPv6");
-        return 0;
-    }
-
-    if (argc == 2 && (strcmp(argv[1], "-a") == 0 || strcmp(argv[1], "--all") == 0)) {
-        puts("IPv4 and IPv6");
-        return 0;
-    }
-
-    fprintf(stderr, "Unknown option: %s\n", argv[1]);
+    fprintf(stderr, "Unknown option: %s\n", argc > 1 ? argv[1] : "");
     print_help(argv[0]);
-    return 1;
+    return 2;
 }
