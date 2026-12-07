@@ -6,6 +6,7 @@
 
 #include <arpa/inet.h>
 
+/* IPv4 route fields collected from the kernel and used for display. */
 struct route4 {
     char iface[64];
     uint32_t destination;
@@ -15,7 +16,10 @@ struct route4 {
     uint32_t mask;
 };
 
+/* Format a network-order IPv4 address into a dotted-decimal string. */
 int route4_format_address(uint32_t address, char *text, size_t text_size);
+
+/* Retrieve and print the IPv4 routing table. */
 int route4_print(void);
 
 #endif

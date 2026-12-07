@@ -19,6 +19,15 @@ To update the version, edit `VERSION` using `MAJOR.MINOR.PATCH` format, then reb
 make
 ```
 
+Build a debug binary with debug symbols and diagnostic logging enabled across the application:
+
+```sh
+make debug
+./routeforge
+```
+
+Debug messages are written to standard error, leaving the route table on standard output. The debug build can also be requested with `make DEBUG=1`.
+
 ## Usage
 
 ```text

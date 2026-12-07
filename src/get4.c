@@ -1,5 +1,8 @@
 #include "get4.h"
 
+#include "debug.h"
+#include "route4.h"
+
 #include <arpa/inet.h>
 #include <errno.h>
 #include <linux/netlink.h>
@@ -13,12 +16,6 @@
 #include <unistd.h>
 
 #define GET4_BUFFER_SIZE 8192
-
-#ifdef ROUTEFORGE_DEBUG
-#define DEBUG_PRINT(...) fprintf(stderr, __VA_ARGS__)
-#else
-#define DEBUG_PRINT(...) ((void)0)
-#endif
 
 /* Copy a fixed-size rtnetlink attribute payload into a caller buffer. */
 static int copy_attribute(void *destination, size_t destination_size,
