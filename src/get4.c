@@ -7,11 +7,18 @@
 #include <net/if.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
 #define GET4_BUFFER_SIZE 8192
+
+#ifdef ROUTEFORGE_DEBUG
+#define DEBUG_PRINT(...) fprintf(stderr, __VA_ARGS__)
+#else
+#define DEBUG_PRINT(...) ((void)0)
+#endif
 
 /* Copy a fixed-size rtnetlink attribute payload into a caller buffer. */
 static int copy_attribute(void *destination, size_t destination_size,
@@ -73,6 +80,12 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
 
     kernel.nl_family = AF_NETLINK;
 
+    DEBUG_PRINT("[get4] request: type=%u family=%u table=%u flags=0x%x seq=%u\n",
+                (unsigned int)request.header.nlmsg_type,
+                (unsigned int)request.route.rtm_family,
+                (unsigned int)request.route.rtm_table,
+                (unsigned int)request.header.nlmsg_flags, sequence);
+
     /* Send the route-dump request to the kernel. */
     if (sendto(socket_fd, &request, request.header.nlmsg_len, 0,
                (struct sockaddr *)&kernel, sizeof(kernel)) < 0) {
@@ -117,6 +130,12 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
             int attribute_length;
             struct route4 parsed = {0};
 
+            DEBUG_PRINT("[get4] message: type=%u length=%u payload=%u seq=%u\n",
+                        (unsigned int)message->nlmsg_type,
+                        (unsigned int)message->nlmsg_len,
+                        (unsigned int)NLMSG_PAYLOAD(message, 0),
+                        (unsigned int)message->nlmsg_seq);
+
             /* Ignore responses that do not belong to this dump request. */
             if (message->nlmsg_seq != sequence) {
                 continue;
@@ -124,6 +143,7 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
 
             /* NLMSG_DONE marks the successful end of the route dump. */
             if (message->nlmsg_type == NLMSG_DONE) {
+                DEBUG_PRINT("[get4] route dump complete: count=%zu\n", *count);
                 close(socket_fd);
                 return 0;
             }
@@ -146,6 +166,7 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
 
                 {
                     int saved_errno = -error->error;
+                    DEBUG_PRINT("[get4] kernel error: %d\n", error->error);
                     close(socket_fd);
                     errno = saved_errno;
                 }
@@ -163,6 +184,10 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
             /* Keep only IPv4 main-table routes with valid prefix lengths. */
             if (route->rtm_family != AF_INET || route->rtm_dst_len > 32 ||
                 route->rtm_table != RT_TABLE_MAIN) {
+                DEBUG_PRINT("[get4] ignored route: family=%u prefix=%u table=%u\n",
+                            (unsigned int)route->rtm_family,
+                            (unsigned int)route->rtm_dst_len,
+                            (unsigned int)route->rtm_table);
                 continue;
             }
 
@@ -173,6 +198,15 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
                 return -1;
             }
 
+            DEBUG_PRINT("[get4] route: family=%u prefix=%u table=%u protocol=%u scope=%u type=%u flags=0x%x\n",
+                        (unsigned int)route->rtm_family,
+                        (unsigned int)route->rtm_dst_len,
+                        (unsigned int)route->rtm_table,
+                        (unsigned int)route->rtm_protocol,
+                        (unsigned int)route->rtm_scope,
+                        (unsigned int)route->rtm_type,
+                        (unsigned int)route->rtm_flags);
+
             /* Attributes follow rtmsg and describe destination, gateway, etc. */
             attribute = RTM_RTA(route);
             attribute_length = RTM_PAYLOAD(message);
@@ -180,6 +214,11 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
             for (; RTA_OK(attribute, attribute_length);
                  attribute = RTA_NEXT(attribute, attribute_length)) {
                 uint32_t value;
+
+                DEBUG_PRINT("[get4] attribute: type=%u length=%u payload=%u\n",
+                            (unsigned int)attribute->rta_type,
+                            (unsigned int)attribute->rta_len,
+                            (unsigned int)RTA_PAYLOAD(attribute));
 
                 switch (attribute->rta_type) {
                 case RTA_DST:
@@ -189,6 +228,8 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
                         return -1;
                     }
                     parsed.destination = value;
+                    DEBUG_PRINT("[get4] destination=0x%08x\n",
+                                (unsigned int)value);
                     break;
 
                 case RTA_GATEWAY:
@@ -198,6 +239,8 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
                         return -1;
                     }
                     parsed.gateway = value;
+                    DEBUG_PRINT("[get4] gateway=0x%08x\n",
+                                (unsigned int)value);
                     break;
 
                 case RTA_OIF:
@@ -209,6 +252,8 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
                     if (if_indextoname(value, parsed.iface) == NULL) {
                         parsed.iface[0] = '\0';
                     }
+                    DEBUG_PRINT("[get4] interface_index=%u interface=%s\n",
+                                (unsigned int)value, parsed.iface);
                     break;
 
                 case RTA_PRIORITY:
@@ -218,6 +263,8 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
                         close(socket_fd);
                         return -1;
                     }
+                    DEBUG_PRINT("[get4] metric=%u\n",
+                                (unsigned int)parsed.metric);
                     break;
 
                 default:
@@ -232,6 +279,14 @@ int get4_routes(struct route4 *routes, size_t capacity, size_t *count)
                               : htonl(UINT32_MAX << (32 - route->rtm_dst_len));
 
             parsed.flags = route->rtm_flags;
+
+            DEBUG_PRINT("[get4] parsed: iface=%s destination=0x%08x gateway=0x%08x flags=0x%x metric=%u mask=0x%08x\n",
+                        parsed.iface,
+                        (unsigned int)parsed.destination,
+                        (unsigned int)parsed.gateway,
+                        (unsigned int)parsed.flags,
+                        (unsigned int)parsed.metric,
+                        (unsigned int)parsed.mask);
 
             /* Append the completed route and advance the route count. */
             routes[(*count)++] = parsed;
